@@ -4,27 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grain Test</title>
+<link rel="preload" href="media/image.jpg" as="image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=EB+Garamond:wght@400&display=swap">
 <style>
-  :root { --ink: #d8cfbd; --dim: #8a826f; }
+  :root { --ink: #d8cfbd; --dim: #8a826f; --line: #2a2722;
+          --title: "Cinzel", Georgia, serif; --text: "EB Garamond", Georgia, "Times New Roman", serif; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #000; color: var(--ink); font: 14px/1.45 Georgia, "Times New Roman", serif; }
-  /* 4 columns x 2 rows, sized so both rows fit the viewport height */
-  main { max-width: max(1100px, calc((100vh - 180px) * 2 + 92px)); margin: 0 auto; padding: 24px 16px;
+  body { margin: 0; background: #000; color: var(--ink); font: 15px/1.45 var(--text); }
+  /* 4 columns x 2 rows, sized so the switch and both rows fit the viewport height */
+  main { max-width: max(1100px, calc((100vh - 270px) * 2 + 92px)); margin: 0 auto; padding: 16px 16px 24px;
          display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 20px; }
   @media (max-width: 900px) { main { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 480px) { main { grid-template-columns: 1fr; } }
+
+  /* media switch */
+  .bar { grid-column: 1 / -1; display: flex; justify-content: center; margin-bottom: -8px; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .switch button { font: 600 11.5px/1.4 var(--title); letter-spacing: .1em; color: var(--dim); background: none;
+                   border: 0; border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { color: #000; background: var(--ink); }
+  .switch button:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
   figure { margin: 0; }
   .frame { position: relative; overflow: hidden; aspect-ratio: 1; background: #000; isolation: isolate; }
-  .frame > img, .frame > canvas.full { display: block; width: 100%; height: 100%; object-fit: cover; }
-  figcaption { padding-top: 8px; }
-  figcaption b { font-weight: normal; font-size: 15px; letter-spacing: .03em; }
-  figcaption span { display: block; color: var(--dim); font-size: 12.5px; }
-  figcaption .num { display: inline; font-size: inherit; color: var(--dim); margin-right: 5px; }
+  .frame > canvas.full { display: block; width: 100%; height: 100%; }
+  canvas.src { background: #000 url(media/poster.jpg) center / cover; }
+  /* caption: title + description on the left, render-cost meter on the right,
+     vertically centred across both lines and flush with the image's right edge */
+  figcaption { padding-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+  figcaption > b, figcaption > span { grid-column: 1; }
+  figcaption b { font: 600 14px/1.3 var(--title); letter-spacing: .04em; }
+  figcaption span { display: block; color: var(--dim); font-size: 14px; line-height: 1.35; margin-top: 2px; }
+  figcaption .num { display: inline; font-size: inherit; color: var(--dim); margin: 0 6px 0 0; }
+
+  /* render-cost meter */
+  /* the bar stretches to exactly the label's width */
+  .impact { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+            color: var(--dim); font: 600 10.5px/1 var(--title); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .impact small { font-size: inherit; margin-right: -.1em; } /* drop trailing letter-spacing so text and bar end together */
+  .impact i { display: flex; gap: 3px; }
+  .impact i b { flex: 1; height: 5px; border-radius: 1px; background: var(--line); }
+  .impact[data-level="1"] i b:nth-child(-n+1), .impact[data-level="2"] i b:nth-child(-n+2),
+  .impact[data-level="3"] i b:nth-child(-n+3), .impact[data-level="4"] i b:nth-child(-n+4),
+  .impact[data-level="5"] i b:nth-child(-n+5) { background: var(--ink); }
+
+  /* 3. Grained.js: blend its grey grain pattern instead of laying it on top like a veil */
+  #grained::before { mix-blend-mode: overlay; }
+
+  /* paused when off screen, tab hidden or reduced motion is on */
+  body.paused *, body.paused *::before, body.paused *::after { animation-play-state: paused !important; }
 
   /* 2. GIF overlay */
   #gif .grain-layer {
     position: absolute; inset: 0; pointer-events: none;
-    background: url(grain.gif) repeat; opacity: .6; mix-blend-mode: overlay;
+    background: url(grain.gif) repeat; opacity: .42; mix-blend-mode: overlay;
+    /* slightly darker, punchier grain: keeps texture without lifting the shadows into a haze */
+    filter: contrast(1.5) brightness(.85);
   }
 
   /* 3. SVG feTurbulence in ::after */
@@ -54,11 +91,11 @@
   #canvas2d canvas.grain-layer { position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; mix-blend-mode: overlay; opacity: .45; image-rendering: pixelated; }
 
-  /* 7. SVG filter on the image itself */
-  #svgDirect img { filter: url(#emulsion); }
+  /* 7. SVG filter on the media itself */
+  #svgDirect canvas { filter: url(#emulsion); }
 </style>
 </head>
-<body>
+<body class="paused">
 
 <!-- shared SVG filter definitions -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -68,61 +105,153 @@
     </feTurbulence>
     <feColorMatrix in="noise" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="mono"/>
     <feComponentTransfer in="mono" result="soft">
-      <feFuncR type="linear" slope="1.1" intercept="-.05"/>
-      <feFuncG type="linear" slope="1.1" intercept="-.05"/>
-      <feFuncB type="linear" slope="1.1" intercept="-.05"/>
+      <feFuncR type="linear" slope=".6" intercept=".18"/>
+      <feFuncG type="linear" slope=".6" intercept=".18"/>
+      <feFuncB type="linear" slope=".6" intercept=".18"/>
     </feComponentTransfer>
     <feBlend in="SourceGraphic" in2="soft" mode="overlay"/>
   </filter>
 </svg>
 
 <main>
+  <div class="bar">
+    <div class="switch" role="group" aria-label="Media">
+      <button type="button" data-mode="image" aria-pressed="true">Image</button>
+      <button type="button" data-mode="video" aria-pressed="false">Video</button>
+    </div>
+  </div>
+
+  <!-- Sorted by estimated render cost, lowest first. -->
   <figure>
-    <div class="frame" id="original"><img src="Image.png" alt="Test image"></div>
-    <figcaption><b><span class="num">1</span>Clean plate</b><span>The source image without grain.</span></figcaption>
+    <div class="frame" id="original"><canvas class="full src"></canvas></div>
+    <figcaption><b><span class="num">1</span>No grain</b><span>The media without any grain.</span>
+      <div class="impact" data-level="0" title="Baseline: just the media."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 
   <figure>
-    <div class="frame" id="gif"><img src="Image.png" alt=""><div class="grain-layer"></div></div>
-    <figcaption><b><span class="num">2</span>Tiled GIF</b><span>A looping grain GIF tiled over the image.</span></figcaption>
+    <div class="frame" id="svgAfter"><canvas class="full src"></canvas></div>
+    <figcaption><b><span class="num">2</span>SVG noise layer</b><span>SVG turbulence noise on a pseudo-element, animated with CSS.</span>
+      <div class="impact" data-level="1" title="Noise is drawn once; the GPU only moves and blends the layer."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 
   <figure>
-    <div class="frame" id="svgAfter"><img src="Image.png" alt=""></div>
-    <figcaption><b><span class="num">3</span>SVG noise layer</b><span>SVG turbulence noise on a pseudo-element, animated with CSS.</span></figcaption>
+    <div class="frame" id="grained"><canvas class="full src"></canvas></div>
+    <figcaption><b><span class="num">3</span>Grained.js</b><span>Animated noise pattern generated by a JS library.</span>
+      <div class="impact" data-level="1" title="One-time JS setup, then a CSS-animated background like the SVG layer."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 
   <figure>
-    <div class="frame" id="grained"><img src="Image.png" alt=""></div>
-    <figcaption><b><span class="num">4</span>Grained.js</b><span>Animated noise pattern generated by a JS library.</span></figcaption>
+    <div class="frame" id="gif"><canvas class="full src"></canvas><div class="grain-layer"></div></div>
+    <figcaption><b><span class="num">4</span>Tiled GIF</b><span>A looping grain GIF tiled over the media.</span>
+      <div class="impact" data-level="2" title="Cheap GIF decoding and blending; the largest download (250 KB)."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 
   <figure>
-    <div class="frame" id="pureCss"><img src="Image.png" alt=""></div>
-    <figcaption><b><span class="num">5</span>Gradient grain</b><span>Layered repeating CSS gradients that mimic noise.</span></figcaption>
+    <div class="frame" id="pureCss"><canvas class="full src"></canvas></div>
+    <figcaption><b><span class="num">5</span>Gradient grain</b><span>Layered repeating CSS gradients that mimic noise.</span>
+      <div class="impact" data-level="2" title="Cheap to animate, but many gradients are heavy to draw on first paint and on resize."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 
   <figure>
-    <div class="frame" id="canvas2d"><img src="Image.png" alt=""><canvas class="grain-layer"></canvas></div>
-    <figcaption><b><span class="num">6</span>Canvas noise</b><span>Random noise frames drawn to a canvas each tick.</span></figcaption>
-  </figure>
-
-  <figure>
-    <div class="frame" id="svgDirect"><img src="Image.png" alt=""></div>
-    <figcaption><b><span class="num">7</span>Baked SVG filter</b><span>An SVG filter that blends noise into the image itself.</span></figcaption>
+    <div class="frame" id="canvas2d"><canvas class="full src"></canvas><canvas class="grain-layer"></canvas></div>
+    <figcaption><b><span class="num">6</span>Canvas noise</b><span>Random noise frames drawn to a canvas each tick.</span>
+      <div class="impact" data-level="2" title="Pre-made noise frames copied to the canvas 24 times a second on the main thread."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 
   <figure>
     <div class="frame" id="webgl"><canvas class="full"></canvas></div>
-    <figcaption><b><span class="num">8</span>Shader grain</b><span>A WebGL shader that adds grain based on brightness.</span></figcaption>
+    <figcaption><b><span class="num">7</span>Shader grain</b><span>A WebGL shader that adds grain based on brightness.</span>
+      <div class="impact" data-level="3" title="Redraws the whole card on the GPU every screen refresh."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
+  </figure>
+
+  <figure>
+    <div class="frame" id="svgDirect"><canvas class="full src"></canvas></div>
+    <figcaption><b><span class="num">8</span>Baked SVG filter</b><span>An SVG filter that blends noise into the media itself.</span>
+      <div class="impact" data-level="5" title="Recomputes turbulence noise for every pixel, usually on the CPU, 24 times a second."><small>Rendering cost</small><i><b></b><b></b><b></b><b></b><b></b></i></div></figcaption>
   </figure>
 </main>
 
-<script src="https://cdn.jsdelivr.net/gh/sarathsaleem/grained@master/grained.js"></script>
+<!-- Grained.js v0.0.1, MIT, pinned copy of sarathsaleem/grained@7a0d20e -->
+<script src="vendor/grained.js"></script>
 <script>
+/* Motion: everything animates only while the grid is on screen, the tab is visible and the
+   visitor hasn't asked for reduced motion. Otherwise grain and media hold still. */
+const motion = { on: false };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Shared media source.
+   One image and one video (media/video.mp4 is pre-rendered as a boomerang, so it simply loops)
+   are drawn into every card's canvas. One decoder, and all cards stay in sync. */
+const media = (() => {
+  const SIZE = 720;
+  const img = new Image(); img.src = 'media/image.jpg';
+  const vid = document.createElement('video');
+  vid.src = 'media/video.mp4'; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
+
+  const ctxs = [...document.querySelectorAll('canvas.src')].map(c => { c.width = c.height = SIZE; return c.getContext('2d'); });
+  const m = { mode: null, source: null, frame: 0, video: vid };
+  const paint = src => { ctxs.forEach(ctx => ctx.drawImage(src, 0, 0, SIZE, SIZE)); m.source = src; m.frame++; };
+
+  const FPS = 30;      // frame rate of media/video.mp4
+  let lastFrame = -1;
+  (function tick() {   // repaint only when the video reaches a new frame (not on every screen refresh)
+    if (m.mode === 'video' && vid.readyState >= 2) {
+      const f = Math.floor(vid.currentTime * FPS);
+      if (f !== lastFrame) { lastFrame = f; paint(vid); }
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  m.set = mode => {
+    m.mode = mode;
+    if (mode === 'image') {
+      vid.pause();
+      if (img.complete && img.naturalWidth) paint(img); else img.onload = () => m.mode === 'image' && paint(img);
+    } else {
+      lastFrame = -1;
+      if (motion.on) vid.play().catch(() => {});
+    }
+  };
+  return m;
+})();
+
+/* Motion controller */
+(() => {
+  let onScreen = false;
+  const svg = document.querySelector('svg');
+  const update = () => {
+    const on = onScreen && !document.hidden && !reduceMotion.matches;
+    if (on === motion.on) return;
+    motion.on = on;
+    document.body.classList.toggle('paused', !on);
+    on ? svg.unpauseAnimations() : svg.pauseAnimations();
+    if (media.mode === 'video') on ? media.video.play().catch(() => {}) : media.video.pause();
+  };
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update(); }).observe(document.querySelector('main'));
+  document.addEventListener('visibilitychange', update);
+  reduceMotion.addEventListener('change', update);
+  svg.pauseAnimations();
+})();
+
+/* Image / video switch (remembers the last choice in this browser) */
+(() => {
+  const buttons = document.querySelectorAll('.switch button');
+  const choose = mode => {
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    media.set(mode);
+    try { localStorage.setItem('grain-media', mode); } catch (e) {}
+  };
+  // clicking the already-selected option flips to the other one
+  buttons.forEach(b => b.addEventListener('click', () =>
+    choose(b.dataset.mode === media.mode ? (media.mode === 'image' ? 'video' : 'image') : b.dataset.mode)));
+  let saved = null;
+  try { saved = localStorage.getItem('grain-media'); } catch (e) {}
+  choose(saved === 'video' ? 'video' : 'image');
+})();
+
 /* 4. Grained.js */
 if (window.grained) {
-  grained('#grained', { animate: true, patternWidth: 120, patternHeight: 120, grainOpacity: 0.22,
+  grained('#grained', { animate: true, patternWidth: 120, patternHeight: 120, grainOpacity: 0.55,
                         grainDensity: 1, grainWidth: 1, grainHeight: 1, grainChaos: 0.5, grainSpeed: 20 });
 } else {
   document.querySelector('#grained + figcaption span').textContent += ' (Library failed to load.)';
@@ -130,8 +259,8 @@ if (window.grained) {
 
 /* 6. Canvas 2D noise */
 (() => {
-  const c = document.querySelector('#canvas2d canvas'), ctx = c.getContext('2d');
-  const size = () => { const r = c.getBoundingClientRect(); c.width = Math.ceil(r.width / 1.25); c.height = Math.ceil(r.height / 1.25); build(); };
+  const c = document.querySelector('#canvas2d canvas.grain-layer'), ctx = c.getContext('2d');
+  const size = () => { const r = c.getBoundingClientRect(); c.width = Math.ceil(r.width / 1.25); c.height = Math.ceil(r.height / 1.25); build(); ctx.putImageData(frames[0], 0, 0); };
   let frames = [], i = 0, last = 0;
   function build() {
     frames = [];
@@ -145,10 +274,10 @@ if (window.grained) {
     }
   }
   function loop(t) {
-    if (t - last > 1000 / 24) { ctx.putImageData(frames[i++ % frames.length], 0, 0); last = t; }
+    if (motion.on && t - last > 1000 / 24) { ctx.putImageData(frames[i++ % frames.length], 0, 0); last = t; }
     requestAnimationFrame(loop);
   }
-  size(); ctx.putImageData(frames[0], 0, 0);
+  size();
   new ResizeObserver(size).observe(c); requestAnimationFrame(loop);
 })();
 
@@ -166,7 +295,9 @@ if (window.grained) {
       float n = (h(px+f*1.7)+h(px+f*3.1+7.)+h(px-f*2.3+13.)+h(px+f*.9-5.))/4. - .5; // ~gaussian
       float lum = dot(col, vec3(.299,.587,.114));
       float w = mix(.35, 1., 1. - pow(abs(lum-.45)*2., 2.)); // strongest in midtones
-      col += n * amt * w;
+      // multiplicative grain: scales with each pixel's brightness, so blacks stay black
+      // instead of being lifted into a grey haze (additive noise clips at 0 and brightens)
+      col *= 1. + n * amt * w * 5.;
       gl_FragColor = vec4(col, 1.);
     }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -176,25 +307,26 @@ if (window.grained) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n);
-  const tex = gl.createTexture(), im = new Image();
-  im.onload = () => {
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
-    const draw = now => {
-      const dpr = devicePixelRatio || 1, r = c.getBoundingClientRect();
-      const w = Math.round(r.width * dpr), hgt = Math.round(r.height * dpr);
-      if (c.width !== w || c.height !== hgt) { c.width = w; c.height = hgt; gl.viewport(0, 0, w, hgt); }
-      gl.uniform1f(U('t'), now / 1000); gl.uniform1f(U('amt'), .24);
-      gl.uniform2f(U('res'), w, hgt);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      requestAnimationFrame(draw);
-    };
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  let uploaded = -1;
+  const draw = now => {
     requestAnimationFrame(draw);
+    if (!media.source) return;
+    const dpr = devicePixelRatio || 1, r = c.getBoundingClientRect();
+    const w = Math.round(r.width * dpr), hgt = Math.round(r.height * dpr);
+    const resized = c.width !== w || c.height !== hgt;
+    if (resized) { c.width = w; c.height = hgt; gl.viewport(0, 0, w, hgt); }
+    const newFrame = media.frame !== uploaded;
+    if (!motion.on && !newFrame && !resized) return;               // nothing changed while paused
+    if (newFrame) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, media.source); uploaded = media.frame; }
+    gl.uniform1f(U('t'), now / 1000); gl.uniform1f(U('amt'), .24);
+    gl.uniform2f(U('res'), w, hgt);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
-  im.src = 'Image.png';
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
