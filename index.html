@@ -12,7 +12,9 @@
   :root { --ink: #d8cfbd; --dim: #8a826f; --line: #2a2722;
           --title: "Cinzel", Georgia, serif; --text: "EB Garamond", Georgia, "Times New Roman", serif; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #000; color: var(--ink); font: 15px/1.45 var(--text); }
+  html, body { overflow-x: hidden; overflow-x: clip; }   /* no horizontal scrolling (clip where supported) */
+  body { margin: 0; background: #000; color: var(--ink); font: 15px/1.45 var(--text);
+         -webkit-user-select: none; user-select: none; }  /* no text selection */
   /* 4 columns x 2 rows, sized so the switch and both rows fit the viewport height */
   main { max-width: max(1100px, calc((100vh - 270px) * 2 + 92px)); margin: 0 auto; padding: 16px 16px 24px;
          display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 20px; }
