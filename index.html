@@ -41,12 +41,12 @@
 
   /* 5. Pure CSS (no images, no JS) */
   #pureCss::after {
-    content: ""; position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: overlay; opacity: .55;
+    content: ""; position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: overlay; opacity: 1;
     background:
-      repeating-radial-gradient(circle at 13% 27%, rgba(255,255,255,.18) 0 .6px, transparent .9px 2.3px),
-      repeating-radial-gradient(circle at 81% 63%, rgba(0,0,0,.25) 0 .5px, transparent .8px 1.9px),
-      repeating-conic-gradient(from 7deg at 47% 11%, rgba(255,255,255,.08) 0 .35deg, transparent 0 1.1deg),
-      repeating-conic-gradient(from 31deg at 59% 88%, rgba(0,0,0,.12) 0 .4deg, transparent 0 .9deg);
+      repeating-radial-gradient(circle at 13% 27%, rgba(255,255,255,.45) 0 .6px, transparent .9px 2.3px),
+      repeating-radial-gradient(circle at 81% 63%, rgba(0,0,0,.55) 0 .5px, transparent .8px 1.9px),
+      repeating-conic-gradient(from 7deg at 47% 11%, rgba(255,255,255,.25) 0 .35deg, transparent 0 1.1deg),
+      repeating-conic-gradient(from 31deg at 59% 88%, rgba(0,0,0,.35) 0 .4deg, transparent 0 .9deg);
     animation: jitter .4s steps(5) infinite;
   }
 
@@ -66,11 +66,11 @@
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="noise">
       <animate attributeName="seed" values="1;2;3;4;5;6" dur=".25s" calcMode="discrete" repeatCount="indefinite"/>
     </feTurbulence>
-    <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+    <feColorMatrix in="noise" type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="mono"/>
     <feComponentTransfer in="mono" result="soft">
-      <feFuncR type="linear" slope=".45" intercept=".275"/>
-      <feFuncG type="linear" slope=".45" intercept=".275"/>
-      <feFuncB type="linear" slope=".45" intercept=".275"/>
+      <feFuncR type="linear" slope="1.1" intercept="-.05"/>
+      <feFuncG type="linear" slope="1.1" intercept="-.05"/>
+      <feFuncB type="linear" slope="1.1" intercept="-.05"/>
     </feComponentTransfer>
     <feBlend in="SourceGraphic" in2="soft" mode="overlay"/>
   </filter>
@@ -122,7 +122,7 @@
 <script>
 /* 4. Grained.js */
 if (window.grained) {
-  grained('#grained', { animate: true, patternWidth: 120, patternHeight: 120, grainOpacity: 0.08,
+  grained('#grained', { animate: true, patternWidth: 120, patternHeight: 120, grainOpacity: 0.22,
                         grainDensity: 1, grainWidth: 1, grainHeight: 1, grainChaos: 0.5, grainSpeed: 20 });
 } else {
   document.querySelector('#grained + figcaption span').textContent += ' (Library failed to load.)';
@@ -187,7 +187,7 @@ if (window.grained) {
       const dpr = devicePixelRatio || 1, r = c.getBoundingClientRect();
       const w = Math.round(r.width * dpr), hgt = Math.round(r.height * dpr);
       if (c.width !== w || c.height !== hgt) { c.width = w; c.height = hgt; gl.viewport(0, 0, w, hgt); }
-      gl.uniform1f(U('t'), now / 1000); gl.uniform1f(U('amt'), .16);
+      gl.uniform1f(U('t'), now / 1000); gl.uniform1f(U('amt'), .24);
       gl.uniform2f(U('res'), w, hgt);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       requestAnimationFrame(draw);
